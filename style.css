@@ -1,0 +1,129 @@
+/* ===== 全体 ===== */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 24px;
+  min-height: 100vh;
+  background: seagreen;
+  color: #1d2b3a;
+  font-family: "Hiragino Sans", "Yu Gothic", sans-serif;
+}
+
+h1 {
+  margin: 0 0 20px;
+  color: white;
+  font-size: 24px;
+}
+
+/* ===== リスト ===== */
+.board {
+  display: flex; /* 3つのリストを横に並べる */
+  align-items: flex-start;
+  gap: 16px;
+  overflow-x: auto;
+}
+
+.list {
+  flex: 0 0 280px;
+  padding: 12px;
+  background: #ebeef2;
+  border-radius: 10px;
+}
+
+/* カードを上に重ねている間のリスト */
+.list.drag-over {
+  background: #cfe3f1;
+}
+
+.list h2 {
+  margin: 0 0 12px;
+  font-size: 16px;
+}
+
+/* ===== カード ===== */
+.cards {
+  min-height: 40px;
+}
+
+.card {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 16px;
+  background: lightyellow;
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  cursor: grab;
+}
+
+.card.dragging {
+  opacity: 0.4;
+}
+
+.card-text {
+  min-width: 0;
+  overflow-wrap: anywhere; /* 長い文字を折り返す */
+}
+
+.delete-button {
+  padding: 0 6px;
+  border: none;
+  background: none;
+  color: #5c6b7a;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.delete-button:hover {
+  color: #c0392b;
+}
+
+/* ===== 追加フォーム ===== */
+.add-form {
+  display: flex;
+  gap: 6px;
+}
+
+.add-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid #a9b4c0;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.add-form button {
+  padding: 8px 12px;
+  border: none;
+  border-radius: 6px;
+  background: #0b5c8a; 
+  color: white;
+  cursor: pointer;
+}
+
+/* ===== 期限 ===== */
+.card {
+  flex-wrap: wrap;
+}
+
+.card-text {
+  flex: 1;
+}
+
+.due {
+  width: 100%;
+  padding: 4px;
+  border: 1px solid #a9b4c0;
+  border-radius: 6px;
+}
+
+.due.overdue {
+  background: #c0392b;
+  color: white;
+}

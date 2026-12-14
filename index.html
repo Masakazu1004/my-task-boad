@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>タスク管理ボード</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>やる事リスト</h1>
+
+  <!-- data-status は「どのリストか」を JavaScript に伝える目印 -->
+  <main class="board">
+    <section class="list" data-status="todo">
+      <h2>やること <span class="count"></span></h2>
+      <div class="cards"></div>
+      <form class="add-form">
+        <input type="text" placeholder="タスクを入力" aria-label="未着手に追加するタスク">
+        <button type="submit">追加</button>
+      </form>
+    </section>
+
+    <section class="list" data-status="doing">
+      <h2>進行中 <span class="count"></span></h2>
+      <div class="cards"></div>
+      <form class="add-form">
+        <input type="text" placeholder="タスクを入力" aria-label="進行中に追加するタスク">
+        <button type="submit">追加</button>
+      </form>
+    </section>
+
+    <section class="list" data-status="done">
+      <h2>完了 <span class="count"></span></h2>
+      <div class="cards"></div>
+      <form class="add-form">
+        <input type="text" placeholder="タスクを入力" aria-label="完了に追加するタスク">
+        <button type="submit">追加</button>
+      </form>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
