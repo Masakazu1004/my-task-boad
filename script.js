@@ -34,6 +34,7 @@ function createCard(task) {
   const card = document.createElement("div");
   card.className = "card";
   card.draggable = true;
+  card.dataset.id = task.id; // どのタスクのカードかを示す目印
 
   const text = document.createElement("span");
   text.className = "card-text";
@@ -52,7 +53,7 @@ function createCard(task) {
   });
   card.addEventListener("dragend", () => {
     draggedId = null;
-    card.classList.remove("dragging");
+    render(); // 途中でやめたとき、カードを元の位置に戻す
   });
 
   const due = document.createElement("input");
@@ -150,21 +151,38 @@ function editTask(id) {
   saveTasks();
   render();
 }
-// 移動したタスクは、移動先のリストの一番下に入る
-function moveTask(id, status) {
+
+// タスクを移動する。nextId のタスクの前に入れ、nextId がなければ一番下に入れる
+function moveTask(id, status, nextId) {
   const task = tasks.find((task) => task.id === id);
-  if (!task || task.status === status) return;
+  if (!task) return;
 
   tasks = tasks.filter((task) => task.id !== id);
   task.status = status;
-  tasks.push(task);
+
+  const index = tasks.findIndex((task) => task.id === nextId);
+  if (index === -1) {
+    tasks.push(task); // 一番下に入れる
+  } else {
+    tasks.splice(index, 0, task); // nextId の前に割り込ませる
+  }
   saveTasks();
   render();
+}
+
+// マウスの高さ(y)から、すぐ下に来るカードを探す(なければ null)
+function findNextCard(cards, y) {
+  const others = [...cards.querySelectorAll(".card:not(.dragging)")];
+  return others.find((card) => {
+    const box = card.getBoundingClientRect();
+    return y < box.top + box.height / 2; // カードの真ん中より上にいるか
+  }) || null;
 }
 
 // ===== 4. 各リストにイベントを設定 =====
 document.querySelectorAll(".list").forEach((list) => {
   const status = list.dataset.status;
+  const cards = list.querySelector(".cards");
   const form = list.querySelector(".add-form");
   const input = form.querySelector("input");
 
@@ -182,6 +200,13 @@ document.querySelectorAll(".list").forEach((list) => {
     if (draggedId === null) return;
     event.preventDefault(); // ドロップを許可する
     list.classList.add("drag-over");
+
+    // つかんでいるカードを、入る予定の位置に動かして見せる
+    const dragging = document.querySelector(".card.dragging");
+    const nextCard = findNextCard(cards, event.clientY);
+    if (dragging.parentElement !== cards || dragging.nextElementSibling !== nextCard) {
+      cards.insertBefore(dragging, nextCard);
+    }
   });
 
   // カードがリストの外に出たとき
@@ -196,7 +221,9 @@ document.querySelectorAll(".list").forEach((list) => {
     if (draggedId === null) return;
     event.preventDefault();
     list.classList.remove("drag-over");
-    moveTask(draggedId, status);
+    const nextCard = document.querySelector(".card.dragging").nextElementSibling;
+    moveTask(draggedId, status, nextCard?.dataset.id);
+    draggedId = null;
   });
 });
 
