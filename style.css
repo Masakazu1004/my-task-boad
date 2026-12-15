@@ -153,3 +153,23 @@ h1 {
 .priority.low {
   background: #d6ebff;
 }
+
+/* ===== メモ ===== */
+.memo {
+  width: 100%;
+  font-size: 14px;
+}
+
+.memo summary {
+  cursor: pointer;
+}
+
+.memo textarea {
+  width: 100%;
+  margin-top: 6px;
+  padding: 8px;
+  border: 1px solid #a9b4c0;
+  border-radius: 6px;
+  font: inherit;
+  resize: vertical; /* 縦にだけ広げられる */
+}

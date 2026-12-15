@@ -86,8 +86,38 @@ function createCard(task) {
   options.className = "card-options";
   options.append(priority, due);
 
-  card.append(text, deleteButton, options);
+  card.append(text, deleteButton, options, createMemo(task));
   return card;
+}
+
+// メモの欄を作る(見出しを押すと開く)
+function createMemo(task) {
+  const memo = document.createElement("details");
+  memo.className = "memo";
+
+  const title = document.createElement("summary");
+  const input = document.createElement("textarea");
+  input.rows = 4;
+  input.placeholder = "メモを入力";
+  input.setAttribute("aria-label", `「${task.text}」のメモ`);
+  input.value = task.memo || "";
+
+  // メモがあるかどうかで、見出しを変える
+  const updateTitle = () => {
+    const hasMemo = input.value.trim() !== "";
+    title.textContent = hasMemo ? "📝 メモあり" : "メモを書く";
+  };
+
+  // 1文字入力するたびに保存する
+  input.addEventListener("input", () => {
+    task.memo = input.value;
+    saveTasks();
+    updateTitle();
+  });
+
+  updateTitle();
+  memo.append(title, input);
+  return memo;
 }
 
 // 期限を過ぎているか調べる(完了したタスクは除く)
