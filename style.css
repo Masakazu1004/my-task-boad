@@ -117,7 +117,8 @@ h1 {
 }
 
 .due {
-  width: 100%;
+  flex: 1;
+  min-width: 0;
   padding: 4px;
   border: 1px solid #a9b4c0;
   border-radius: 6px;
@@ -126,4 +127,29 @@ h1 {
 .due.overdue {
   background: #c0392b;
   color: white;
+}
+
+/* ===== 優先度 ===== */
+.card-options {
+  display: flex; /* 優先度と期限を横に並べる */
+  gap: 6px;
+  width: 100%;
+}
+
+.priority {
+  padding: 4px;
+  border: 1px solid #a9b4c0;
+  border-radius: 6px;
+}
+
+.priority.high {
+  background: salmon;
+}
+
+.priority.medium {
+  background: #ffe9b8;
+}
+
+.priority.low {
+  background: #d6ebff;
 }

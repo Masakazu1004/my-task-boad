@@ -2,6 +2,7 @@
 // タスクは { id: "...", text: "買い物", status: "todo" } という形で管理する
 const STORAGE_KEY = "trello-app-tasks";
 let tasks = loadTasks();
+const PRIORITIES = { high: "高", medium: "中", low: "低" }; // 優先度の種類
 let draggedId = null; // 今ドラッグしているカードの id
 
 // ブラウザに保存されたタスクを読み込む(なければ空の配列)
@@ -66,7 +67,26 @@ function createCard(task) {
     due.classList.toggle("overdue", isOverdue(task));
   });
 
-  card.append(text, deleteButton, due);
+  // 優先度を選ぶ欄
+  const priority = document.createElement("select");
+  priority.setAttribute("aria-label", `「${task.text}」の優先度`);
+  Object.entries(PRIORITIES).forEach(([value, label]) => {
+    priority.add(new Option(`優先度：${label}`, value));
+  });
+  priority.value = task.priority || "medium"; // 優先度がない前からのカードは「中」
+  priority.className = `priority ${priority.value}`;
+  priority.addEventListener("change", () => {
+    task.priority = priority.value;
+    saveTasks();
+    priority.className = `priority ${priority.value}`;
+  });
+
+  // 優先度と期限を横に並べるための箱
+  const options = document.createElement("div");
+  options.className = "card-options";
+  options.append(priority, due);
+
+  card.append(text, deleteButton, options);
   return card;
 }
 
