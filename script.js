@@ -227,5 +227,69 @@ document.querySelectorAll(".list").forEach((list) => {
   });
 });
 
-// ===== 5. 最初の表示 =====
+// ===== 5. データの書き出しと読み込み =====
+// タスクをファイルにしてダウンロードする
+function exportTasks() {
+  const file = new Blob([JSON.stringify(tasks, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(file);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `tasks-${new Date().toLocaleDateString("sv-SE")}.json`;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000); // 使い終わったURLを片付ける
+}
+
+// 読み込んだデータが、このアプリのタスクとして正しい形か調べる
+function isValidTasks(data) {
+  if (!Array.isArray(data)) return false;
+
+  const isTextOrEmpty = (value) => value === undefined || typeof value === "string";
+  const allValid = data.every((task) =>
+    task !== null &&
+    typeof task === "object" &&
+    typeof task.id === "string" &&
+    typeof task.text === "string" &&
+    ["todo", "doing", "done"].includes(task.status) &&
+    (task.priority === undefined || Object.keys(PRIORITIES).includes(task.priority)) &&
+    isTextOrEmpty(task.due) &&
+    isTextOrEmpty(task.memo)
+  );
+  if (!allValid) return false;
+
+  // 同じ id が2つあると、別のカードまで消えてしまうので読み込まない
+  return new Set(data.map((task) => task.id)).size === data.length;
+}
+
+// ファイルの中身(文字)を読み取り、今のタスクと置き換える
+function importTasks(fileText) {
+  let data;
+  try {
+    data = JSON.parse(fileText);
+  } catch {
+    data = null; // JSON として読めないファイル
+  }
+
+  if (!isValidTasks(data)) {
+    alert("このファイルは読み込めません。このアプリで書き出したファイルを選んでください。");
+    return;
+  }
+  if (!confirm(`今の${tasks.length}件のタスクを消して、ファイルの${data.length}件に置き換えますか？`)) return;
+
+  tasks = data;
+  saveTasks();
+  render();
+}
+
+const importFile = document.querySelector("#import-file");
+document.querySelector("#export-button").addEventListener("click", exportTasks);
+document.querySelector("#import-button").addEventListener("click", () => importFile.click());
+importFile.addEventListener("change", async () => {
+  const file = importFile.files[0];
+  if (!file) return;
+  const fileText = await file.text();
+  importFile.value = ""; // 同じファイルをもう一度選べるようにする
+  importTasks(fileText);
+});
+
+// ===== 6. 最初の表示 =====
 render();
