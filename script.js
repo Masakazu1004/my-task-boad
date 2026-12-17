@@ -218,7 +218,7 @@ document.querySelectorAll(".list").forEach((list) => {
     event.preventDefault(); // ページの再読み込みを防ぐ
     const text = input.value.trim();
     if (text === "") return; // 空欄なら何もしない
-    addTask("★" + text, status); 
+    addTask(text, status);
     input.value = "";
   });
 
