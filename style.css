@@ -18,6 +18,19 @@ h1 {
   font-size: 24px;
 }
 
+/* 保存に失敗したときの案内。スクロールしても上に残す */
+.save-error {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 0 0 16px;
+  padding: 12px 16px;
+  background: #fff;
+  border-left: 6px solid #c62828;
+  color: #b71c1c;
+  font-weight: bold;
+}
+
 /* ===== リスト ===== */
 .board {
   display: flex; /* 3つのリストを横に並べる */

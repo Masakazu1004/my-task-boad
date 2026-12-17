@@ -1,6 +1,7 @@
 // ===== 1. データ =====
 // タスクは { id: "...", text: "買い物", status: "todo" } という形で管理する
 const STORAGE_KEY = "trello-app-tasks";
+const BROKEN_KEY = "trello-app-tasks-broken"; // 壊れたデータの控えを置く場所
 let tasks = loadTasks();
 const PRIORITIES = { high: "高", medium: "中", low: "低" }; // 優先度の種類
 let draggedId = null; // 今ドラッグしているカードの id
@@ -8,12 +9,38 @@ let draggedId = null; // 今ドラッグしているカードの id
 // ブラウザに保存されたタスクを読み込む(なければ空の配列)
 function loadTasks() {
   const saved = localStorage.getItem(STORAGE_KEY);
-  return saved ? JSON.parse(saved) : [];
+  if (!saved) return [];
+
+  try {
+    const data = JSON.parse(saved);
+    const isTaskList = Array.isArray(data) &&
+      data.every((task) => task !== null && typeof task === "object");
+    if (isTaskList) return data;
+  } catch {
+    // JSON として読めないときは、下の「壊れていたとき」の処理に進む
+  }
+
+  // 壊れていたとき：控えを残し、空のボードで始める
+  let message = "保存されていたタスクが壊れていて、読み込めませんでした。空のボードで始めます。\n" +
+    "控えのファイルがあれば「データを読み込む」で戻せます。";
+  try {
+    localStorage.setItem(BROKEN_KEY, saved);
+  } catch {
+    message += "\n\n壊れたデータの控えは残せませんでした。次にタスクを変更すると、元のデータは消えます。";
+  }
+  alert(message);
+  return [];
 }
 
-// タスクをブラウザに保存する
+// タスクをブラウザに保存する。失敗したら、画面の上に案内を出す
 function saveTasks() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+  const saveError = document.querySelector("#save-error");
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+    saveError.hidden = true; // 保存できたら案内を消す
+  } catch {
+    saveError.hidden = false;
+  }
 }
 
 // ===== 2. 画面の表示 =====

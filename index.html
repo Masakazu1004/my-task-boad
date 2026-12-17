@@ -16,6 +16,11 @@
     <input type="file" id="import-file" accept=".json" hidden>
   </div>
 
+  <!-- 保存に失敗したときだけ表示する案内 -->
+  <p id="save-error" class="save-error" role="alert" hidden>
+    変更を保存できませんでした。このまま閉じると、変更が消えます。「データを書き出す」を押して控えを取ってください。
+  </p>
+
   <!-- data-status は「どのリストか」を JavaScript に伝える目印 -->
   <main class="board">
     <section class="list" data-status="todo">
