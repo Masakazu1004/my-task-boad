@@ -63,6 +63,11 @@ function createCard(task) {
   card.draggable = true;
   card.dataset.id = task.id; // どのタスクのカードかを示す目印
 
+  // メモ欄などの入力欄の上で押したときは、カードを動かさない(文字を選べるようにする)
+  card.addEventListener("pointerdown", (event) => {
+    card.draggable = !event.target.closest("textarea, input, select");
+  });
+
   const text = document.createElement("span");
   text.className = "card-text";
   text.textContent = task.text;
