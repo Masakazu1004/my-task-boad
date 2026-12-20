@@ -2,8 +2,8 @@
 // タスクは { id: "...", text: "買い物", status: "todo" } という形で管理する
 const STORAGE_KEY = "trello-app-tasks";
 const BROKEN_KEY = "trello-app-tasks-broken"; // 壊れたデータの控えを置く場所
-let tasks = loadTasks();
 const PRIORITIES = { high: "高", medium: "中", low: "低" }; // 優先度の種類
+let tasks = loadTasks();
 let draggedId = null; // 今ドラッグしているカードの id
 
 // ブラウザに保存されたタスクを読み込む(なければ空の配列)
@@ -13,9 +13,7 @@ function loadTasks() {
 
   try {
     const data = JSON.parse(saved);
-    const isTaskList = Array.isArray(data) &&
-      data.every((task) => task !== null && typeof task === "object");
-    if (isTaskList) return data;
+    if (isValidTasks(data)) return data; // ファイルの読み込みと同じ検査をする
   } catch {
     // JSON として読めないときは、下の「壊れていたとき」の処理に進む
   }
@@ -53,7 +51,8 @@ function render() {
     tasks
       .filter((task) => task.status === list.dataset.status)
       .forEach((task) => cards.appendChild(createCard(task)));
-      list.querySelector(".count").textContent = `(${cards.children.length})`; });
+    list.querySelector(".count").textContent = `(${cards.children.length})`;
+  });
 }
 
 // タスク1件分のカードを作る
@@ -158,6 +157,21 @@ function isOverdue(task) {
   const today = new Date().toLocaleDateString("sv-SE");
   return Boolean(task.due) && task.due < today && task.status !== "done";
 }
+
+// 日付が変わったら、期限切れの赤い表示を付け直す
+// (カードは作り直さないので、メモなどを入力中でも邪魔をしない)
+let shownDate = new Date().toDateString();
+function refreshOverdue() {
+  const now = new Date().toDateString();
+  if (now === shownDate) return;
+  shownDate = now;
+  document.querySelectorAll(".card").forEach((card) => {
+    const task = tasks.find((task) => task.id === card.dataset.id);
+    if (task) card.querySelector(".due").classList.toggle("overdue", isOverdue(task));
+  });
+}
+setInterval(refreshOverdue, 60 * 1000); // 1分ごとに確かめる
+document.addEventListener("visibilitychange", refreshOverdue); // タブに戻ったときも確かめる
 
 // ===== 3. タスクの操作 =====
 // どの操作も「データを変える → 保存する → 表示し直す」の順番
